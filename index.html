@@ -643,6 +643,7 @@
     function temizle() {
       isaretler = {};
       elenenler = {};
+      
       document.getElementById("cevapAnahtari").value = "";
       document.getElementById("cozumNotu").value = "";
       localStorage.removeItem(STORAGE_KEY);
@@ -678,100 +679,127 @@
   </script>
 </body>
 </html>
-<!-- === YAPAY ZEKA BENZER SORU + MATEMATİK GÖRÜNÜMÜ (V15) === -->
+<!-- === V16 MINI DENEME STUDYOSU (50 SORU / 90 DK) === -->
 <style>
-  #yz-fab-btn {
-    position: fixed; bottom: 18px; left: 18px; z-index: 9998;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
-    border: none; border-radius: 50px; padding: 10px 16px;
-    font-size: 13px; font-weight: 600; box-shadow: 0 4px 14px rgba(99,102,241,0.4);
-    cursor: pointer; display: flex; align-items: center; gap: 6px;
-  }
-  #yz-modal {
-    display: none; position: fixed; inset: 0; z-index: 9999;
-    background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 16px;
-  }
-  #yz-modal-box {
-    background: #1e293b; color: #f8fafc; width: 100%; max-width: 500px;
-    border-radius: 14px; padding: 18px; max-height: 82vh; overflow-y: auto;
-    border: 1px solid #334155; font-family: sans-serif;
-  }
-  #yz-result {
-    white-space: pre-wrap; font-size: 15px; line-height: 1.7;
-    background: #0f172a; padding: 14px; border-radius: 8px; margin-top: 10px;
-  }
+  .yz-bar{position:fixed;bottom:16px;left:16px;z-index:9998;display:flex;gap:8px;flex-wrap:wrap}
+  .yz-btn-ana{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:50px;padding:10px 16px;font-size:13px;font-weight:bold;box-shadow:0 4px 14px rgba(99,102,241,.4);cursor:pointer}
+  .yz-btn-havuz{background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:50px;padding:10px 14px;font-size:13px;font-weight:bold;cursor:pointer}
+  .yz-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:14px}
+  .yz-box{background:#1e293b;color:#f8fafc;width:100%;max-width:540px;border-radius:14px;padding:16px;max-height:86vh;overflow-y:auto;border:1px solid #334155;font-family:sans-serif}
+  .yz-icerik{white-space:pre-wrap;font-size:15px;line-height:1.7;background:#0f172a;padding:14px;border-radius:8px;margin-top:10px}
+  .yz-aksiyon{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .yz-aksiyon button{flex:1;min-width:110px;padding:9px 10px;border-radius:8px;border:none;font-weight:bold;font-size:12px;cursor:pointer}
+  .dijital-kart{background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #334155}
+  .dijital-siklar{display:flex;gap:8px;margin-top:8px}
+  .d-sik{width:36px;height:36px;border-radius:50%;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:bold;cursor:pointer}
+  .d-sik.secili{background:#22c55e;color:#052e16;border-color:#22c55e}
 </style>
 
-<button id="yz-fab-btn" onclick="yzModalAc()">✨ Benzer Soru Üret</button>
+<div class="yz-bar">
+  <button class="yz-btn-ana" onclick="yzModalAc('yz-uret-modal')">✨ Benzer Soru Üret</button>
+  <button class="yz-btn-havuz" onclick="havuzAc()">📚 Denemem (<span id="havuzSayi">0</span>)</button>
+</div>
 
-<div id="yz-modal">
-  <div id="yz-modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="font-size:15px;">✨ YZ ile Benzer Soru Üret</strong>
-      <button onclick="document.getElementById('yz-modal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">✕</button>
+<div id="yz-uret-modal" class="yz-modal">
+  <div class="yz-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>✨ YZ ile Benzer Soru Üret</strong>
+      <button onclick="yzModalKapat('yz-uret-modal')" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">✕</button>
     </div>
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <input id="yz-soru-no" type="number" placeholder="Soru No (Örn: 5)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff;">
-      <button onclick="yzBenzerSoruUret()" style="background:#10b981; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer;">Üret</button>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input id="yz-soru-no" type="number" placeholder="Soru No (Örn: 5)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff">
+      <button onclick="yzBenzerSoruUret()" style="background:#10b981;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:bold;cursor:pointer">Üret</button>
     </div>
-    <div id="yz-result">Açık olan PDF sayfasındaki sorunun numarasını yazıp "Üret" butonuna basın.</div>
+    <div id="yz-result" class="yz-icerik">PDF sayfasındaki sorunun numarasını yazıp "Üret" butonuna basın.</div>
+    <div id="yz-alt-butonlar" class="yz-aksiyon" style="display:none">
+      <button onclick="havuzEkle()" style="background:#38bdf8;color:#0f172a">➕ Denemeye Ekle</button>
+      <button onclick="metinKopyala()" style="background:#a855f7;color:#fff">📋 Video Metni Kopyala</button>
+    </div>
+  </div>
+</div>
+
+<div id="yz-havuz-modal" class="yz-modal">
+  <div class="yz-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>📚 ÖABT Mini Deneme (50 Soru / 90 Dk)</strong>
+      <button onclick="yzModalKapat('yz-havuz-modal')" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <div style="background:#0f172a;padding:8px 12px;border-radius:8px;margin-top:8px;font-size:12px;color:#38bdf8;display:flex;justify-content:space-between">
+      <span>⏱️ Süre: <strong id="soruKronometre">00:00</strong></span>
+      <span>Hedef: 01:48 / soru</span>
+    </div>
+    <div class="yz-aksiyon">
+      <button onclick="dijitalModCiz()" style="background:#22c55e;color:#052e16">📱 Dijital Çöz</button>
+      <button onclick="pdfKitapcikYazdir()" style="background:#f59e0b;color:#0f172a">🖨️ A4 PDF Kitapçığı</button>
+      <button onclick="havuzTemizle()" style="background:#ef4444;color:#fff">🗑️ Temizle</button>
+    </div>
+    <div id="havuzIcerik" style="margin-top:12px"></div>
   </div>
 </div>
 
 <script>
-  (function() {
-    const base = 'https://' + ['cdn', 'jsdelivr', 'net'].join('.') + '/npm/katex@0.16.11/dist/';
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = base + 'katex.min.css';
-    document.head.appendChild(link);
-
-    const s1 = document.createElement('script');
-    s1.src = base + 'katex.min.js';
-    s1.onload = () => {
-      const s2 = document.createElement('script');
-      s2.src = base + 'contrib/auto-render.min.js';
-      document.head.appendChild(s2);
-    };
+  (function(){
+    const b='https://'+['cdn','jsdelivr','net'].join('.')+'/npm/katex@0.16.11/dist/';
+    const l=document.createElement('link');l.rel='stylesheet';l.href=b+'katex.min.css';document.head.appendChild(l);
+    const s1=document.createElement('script');s1.src=b+'katex.min.js';
+    s1.onload=()=>{const s2=document.createElement('script');s2.src=b+'contrib/auto-render.min.js';document.head.appendChild(s2)};
     document.head.appendChild(s1);
   })();
 
-  function yzModalAc() {
-    document.getElementById('yz-modal').style.display = 'flex';
-  }
-  async function yzBenzerSoruUret() {
-    const resDiv = document.getElementById('yz-result');
-    const soruNo = document.getElementById('yz-soru-no').value;
-    const canvas = document.querySelector('canvas');
-    if (!canvas) {
-      resDiv.innerText = '⚠️ Önce ekrana bir PDF sayfası yüklemelisiniz.';
-      return;
-    }
-    resDiv.innerText = '⏳ Sayfa taranıyor ve benzer soru hazırlanıyor (5-10 sn)...';
-    try {
-      const imageBase64 = canvas.toDataURL('image/jpeg', 0.35);
-      const response = await fetch('/api/benzer-soru', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64, soruNo })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Bağlantı hatası');
+  let sonUretilenHam='',soruHavuzu=JSON.parse(localStorage.getItem('oabt_soru_havuzu')||'[]'),dijitalCevaplar={},kroSaniye=0,kroTimer=null;
+  const havuzSayiGuncelle=()=>{document.getElementById('havuzSayi').innerText=soruHavuzu.length};havuzSayiGuncelle();
+  const yzModalAc=id=>{document.getElementById(id).style.display='flex'};
+  const yzModalKapat=id=>{document.getElementById(id).style.display='none';if(kroTimer){clearInterval(kroTimer);kroTimer=null}};
+  const matematikCiz=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})};
 
-      let htmlText = data.result.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      resDiv.innerHTML = htmlText;
-
-      if (window.renderMathInElement) {
-        renderMathInElement(resDiv, {
-          delimiters: [
-            {left: '$$', right: '$$', display: true},
-            {left: '$', right: '$', display: false}
-          ],
-          throwOnError: false
-        });
-      }
-    } catch (err) {
-      resDiv.innerText = '❌ Hata: ' + err.message;
-    }
+  async function yzBenzerSoruUret(){
+    const resDiv=document.getElementById('yz-result'),altBtn=document.getElementById('yz-alt-butonlar'),soruNo=document.getElementById('yz-soru-no').value,canvas=document.querySelector('canvas');
+    if(!canvas){resDiv.innerText='⚠️ Önce PDF yükleyin.';return}
+    resDiv.innerText='⏳ Benzer soru hazırlanıyor...';altBtn.style.display='none';
+    try{
+      const r=await fetch('/api/benzer-soru',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageBase64:canvas.toDataURL('image/jpeg',0.35),soruNo})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||'Hata');
+      sonUretilenHam=d.result;resDiv.innerHTML=sonUretilenHam.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');matematikCiz(resDiv);altBtn.style.display='flex';
+    }catch(e){resDiv.innerText='❌ '+e.message}
   }
+
+  function metinKopyala(){if(sonUretilenHam){navigator.clipboard.writeText(sonUretilenHam);alert('✅ Metin kopyalandı!')}}
+
+  function havuzEkle(){
+    if(!sonUretilenHam)return;
+    const m=sonUretilenHam.match(/Doğru\s*Cevap[:\s*]*([A-E])/i)||sonUretilenHam.match(/\(([A-E])\)/);
+    const s=sonUretilenHam.split(/2\.\s*\*\*Shorts|Shorts Püf Noktası|Çözüm/i)[0].replace(/1\.\s*\*\*Benzer Soru:\*\*/i,'').trim();
+    soruHavuzu.push({soru:s,tamMetin:sonUretilenHam,cevap:m?m[1].toUpperCase():''});
+    localStorage.setItem('oabt_soru_havuzu',JSON.stringify(soruHavuzu));havuzSayiGuncelle();alert('✅ Eklendi! Toplam: '+soruHavuzu.length);
+  }
+
+  function havuzAc(){yzModalAc('yz-havuz-modal');dijitalModCiz()}
+
+  function dijitalModCiz(){
+    const alan=document.getElementById('havuzIcerik');
+    if(!soruHavuzu.length){alan.innerHTML='<p style="color:#94a3b8;font-size:13px">Henüz havuzda soru yok.</p>';return}
+    if(!kroTimer){kroSaniye=0;kroTimer=setInterval(()=>{kroSaniye++;document.getElementById('soruKronometre').innerText=String(Math.floor(kroSaniye/60)).padStart(2,'0')+':'+String(kroSaniye%60).padStart(2,'0')},1000)}
+    let h=soruHavuzu.map((item,i)=>`<div class="dijital-kart"><div style="font-weight:bold;color:#38bdf8;margin-bottom:6px">Soru ${i+1}</div><div style="white-space:pre-wrap;font-size:14px;line-height:1.6">${item.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div><div class="dijital-siklar">${['A','B','C','D','E'].map(s=>`<button class="d-sik ${dijitalCevaplar[i]===s?'secili':''}" onclick="dijitalSec(${i},'${s}')">${s}</button>`).join('')}</div></div>`).join('');
+    h+=`<button onclick="dijitalBitir()" style="width:100%;padding:11px;background:#22c55e;color:#052e16;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px">✅ Bitir ve Net Hesapla</button><div id="dijitalSonuc" style="margin-top:10px;font-weight:bold;color:#38bdf8"></div>`;
+    alan.innerHTML=h;matematikCiz(alan);
+  }
+
+  function dijitalSec(i,s){dijitalCevaplar[i]=dijitalCevaplar[i]===s?null:s;dijitalModCiz()}
+
+  function dijitalBitir(){
+    let d=0,y=0,b=0;
+    soruHavuzu.forEach((it,i)=>{const s=dijitalCevaplar[i];if(!s)b++;else if(it.cevap&&s===it.cevap)d++;else if(it.cevap)y++});
+    document.getElementById('dijitalSonuc').innerHTML=`📊 ${d} Doğru | ${y} Yanlış | ${b} Boş | Net: ${(d-y/4).toFixed(2)}`;
+  }
+
+  function pdfKitapcikYazdir(){
+    if(!soruHavuzu.length){alert('Havuz boş.');return}
+    const w=window.open('','_blank'),b='https://'+['cdn','jsdelivr','net'].join('.')+'/npm/katex@0.16.11/dist/';
+    const sH=soruHavuzu.map((it,i)=>`<div style="margin-bottom:20px;break-inside:avoid"><strong>${i+1}.</strong> ${it.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
+    const cH=soruHavuzu.map((it,i)=>`<div style="margin-bottom:16px;border-bottom:1px solid #ddd;padding-bottom:8px"><strong>Soru ${i+1}:</strong><br>${it.tamMetin.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
+    w.document.write(`<html><head><title>ÖABT Deneme</title><link rel="stylesheet" href="${b}katex.min.css"><script src="${b}katex.min.js"><\/script><script src="${b}contrib/auto-render.min.js"><\/script><style>body{font-family:Arial;padding:24px;line-height:1.6;white-space:pre-wrap}h2{text-align:center;border-bottom:2px solid #000;padding-bottom:8px}.p{page-break-before:always}</style></head><body><h2>ÖABT İLKÖĞRETİM MATEMATİK DENEMESİ (${soruHavuzu.length} SORU)</h2>${sH}<div class="p"><h2>CEVAP ANAHTARI VE ÇÖZÜMLER</h2>${cH}</div><script>window.onload=()=>{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});setTimeout(()=>window.print(),600)};<\/script></body></html>`);
+    w.document.close();
+  }
+
+function havuzTemizle(){if(confirm('Silinsin mi?')){soruHavuzu=[];dijitalCevaplar={};localStorage.removeItem('oabt_soru_havuzu');havuzSayiGuncelle();dijitalModCiz()}}
 </script>
