@@ -678,7 +678,11 @@
   </script>
 </body>
 </html>
-   <!-- === YAPAY ZEKA BENZER SORU YAMASI (V14 EKLENTİSİ) === -->
+<!-- === YAPAY ZEKA BENZER SORU + MATEMATİK GÖRÜNÜMÜ (V15) === -->
+<link rel="stylesheet" href="https://jsdelivr.net">
+<script defer src="https://jsdelivr.net"></script>
+<script defer src="https://jsdelivr.net"></script>
+
 <style>
   #yz-fab-btn {
     position: fixed; bottom: 18px; left: 18px; z-index: 9998;
@@ -697,8 +701,8 @@
     border: 1px solid #334155; font-family: sans-serif;
   }
   #yz-result {
-    white-space: pre-wrap; font-size: 14px; line-height: 1.55;
-    background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 10px;
+    white-space: pre-wrap; font-size: 15px; line-height: 1.7;
+    background: #0f172a; padding: 14px; border-radius: 8px; margin-top: 10px;
   }
 </style>
 
@@ -740,10 +744,21 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Bağlantı hatası');
-      resDiv.innerText = data.result;
+
+      let htmlText = data.result.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      resDiv.innerHTML = htmlText;
+
+      if (window.renderMathInElement) {
+        renderMathInElement(resDiv, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
     } catch (err) {
       resDiv.innerText = '❌ Hata: ' + err.message;
     }
   }
 </script>
-
