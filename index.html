@@ -679,10 +679,6 @@
 </body>
 </html>
 <!-- === YAPAY ZEKA BENZER SORU + MATEMATİK GÖRÜNÜMÜ (V15) === -->
-<link rel="stylesheet" href="https://jsdelivr.net">
-<script defer src="https://jsdelivr.net"></script>
-<script defer src="https://jsdelivr.net"></script>
-
 <style>
   #yz-fab-btn {
     position: fixed; bottom: 18px; left: 18px; z-index: 9998;
@@ -723,6 +719,23 @@
 </div>
 
 <script>
+  (function() {
+    const base = 'https://' + ['cdn', 'jsdelivr', 'net'].join('.') + '/npm/katex@0.16.11/dist/';
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = base + 'katex.min.css';
+    document.head.appendChild(link);
+
+    const s1 = document.createElement('script');
+    s1.src = base + 'katex.min.js';
+    s1.onload = () => {
+      const s2 = document.createElement('script');
+      s2.src = base + 'contrib/auto-render.min.js';
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  })();
+
   function yzModalAc() {
     document.getElementById('yz-modal').style.display = 'flex';
   }
