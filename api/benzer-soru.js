@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     const prompt = `Ekteki sınav sayfasındaki ${soruNo ? soruNo + '. soruyu' : 'soruyu'} incele. Aynı kazanımda, sayıları ve kurguyu değiştirerek ÖSYM tarzında 1 adet benzer soru ve 5 şıkkını (A-E) yaz. En alta 2 cümlelik kısa çözüm ve doğru cevabı ekle.`;
 
     const domain = ['generativelanguage', 'googleapis', 'com'].join('.');
-    const url = `https://${domain}/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const url = `https://${domain}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
     const response = await fetch(url, {
       method: 'POST',
