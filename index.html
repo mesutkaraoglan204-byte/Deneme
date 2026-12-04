@@ -732,7 +732,7 @@
     }
     resDiv.innerText = '⏳ Sayfa taranıyor ve benzer soru hazırlanıyor (5-10 sn)...';
     try {
-      const imageBase64 = canvas.toDataURL('image/jpeg', 0.75);
+      const imageBase64 = canvas.toDataURL('image/jpeg', 0.35);
       const response = await fetch('/api/benzer-soru', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
