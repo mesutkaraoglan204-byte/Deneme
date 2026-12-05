@@ -775,22 +775,16 @@
 
   function havuzAc(){yzModalAc('yz-havuz-modal');dijitalModCiz()}
 
-  function dijitalModCiz(){
+    function dijitalModCiz(){
     const alan=document.getElementById('havuzIcerik');
     if(!soruHavuzu.length){alan.innerHTML='<p style="color:#94a3b8;font-size:13px">Henüz havuzda soru yok.</p>';return}
     if(!kroTimer){kroSaniye=0;kroTimer=setInterval(()=>{kroSaniye++;document.getElementById('soruKronometre').innerText=String(Math.floor(kroSaniye/60)).padStart(2,'0')+':'+String(kroSaniye%60).padStart(2,'0')},1000)}
-    let h=soruHavuzu.map((item,i)=>`<div class="dijital-kart"><div style="font-weight:bold;color:#38bdf8;margin-bottom:6px">Soru ${i+1}</div><div style="white-space:pre-wrap;font-size:14px;line-height:1.6">${item.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div><div class="dijital-siklar">${['A','B','C','D','E'].map(s=>`<button class="d-sik ${dijitalCevaplar[i]===s?'secili':''}" onclick="dijitalSec(${i},'${s}')">${s}</button>`).join('')}</div></div>`).join('');
+    let h=soruHavuzu.map((item,i)=>`<div class="dijital-kart"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:bold;color:#38bdf8">Soru ${i+1}</span><button onclick="tekSoruSil(${i})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:bold;cursor:pointer">🗑️ Sil</button></div><div style="white-space:pre-wrap;font-size:14px;line-height:1.6">${item.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div><div class="dijital-siklar">${['A','B','C','D','E'].map(s=>`<button class="d-sik ${dijitalCevaplar[i]===s?'secili':''}" onclick="dijitalSec(${i},'${s}')">${s}</button>`).join('')}</div></div>`).join('');
     h+=`<button onclick="dijitalBitir()" style="width:100%;padding:11px;background:#22c55e;color:#052e16;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px">✅ Bitir ve Net Hesapla</button><div id="dijitalSonuc" style="margin-top:10px;font-weight:bold;color:#38bdf8"></div>`;
     alan.innerHTML=h;matematikCiz(alan);
   }
+  function tekSoruSil(idx){soruHavuzu.splice(idx,1);dijitalCevaplar={};localStorage.setItem('oabt_soru_havuzu',JSON.stringify(soruHavuzu));havuzSayiGuncelle();dijitalModCiz();}
 
-  function dijitalSec(i,s){dijitalCevaplar[i]=dijitalCevaplar[i]===s?null:s;dijitalModCiz()}
-
-  function dijitalBitir(){
-    let d=0,y=0,b=0;
-    soruHavuzu.forEach((it,i)=>{const s=dijitalCevaplar[i];if(!s)b++;else if(it.cevap&&s===it.cevap)d++;else if(it.cevap)y++});
-    document.getElementById('dijitalSonuc').innerHTML=`📊 ${d} Doğru | ${y} Yanlış | ${b} Boş | Net: ${(d-y/4).toFixed(2)}`;
-  }
 
 
   function pdfKitapcikYazdir(){
