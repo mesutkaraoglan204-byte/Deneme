@@ -840,12 +840,11 @@
     btn.style.cssText='width:100%;padding:11px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;';
     k.append('Kapak Türü:',sel,'Kitap / Sınav Başlığı:',i1,'Seri / Marka Adı:',i2,'Alt Telif Notu:',i3,btn);
   }
-
-      function pdfOlusturBaslat(){
+  function pdfOlusturBaslat(){
     const secim=document.getElementById('pdfTurSec').value,baslik=document.getElementById('pdfBaslikInp').value||'MATEMATİK KİTAPÇIĞI',seriAdi=document.getElementById('pdfSeriInp').value||'SİNA SERİSİ',altNot=document.getElementById('pdfAltInp').value||'';
     const w=window.open('','_blank');
     const kesirYap=(p,q)=>`<span class="ksr"><span class="pay">${p}</span><span class="payda">${q}</span></span>`;
-    const formatla=t=>t.replace(/\$\$(.*?)\$\$/gs,(_,m)=>m).replace(/\$(.*?)\$/g,(_,m)=>m).replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,(_,p,q)=>kesirYap(p,q)).replace(/\\le\b/g,'≤').replace(/\\ge\b/g,'≥').replace(/\\neq\b/g,'≠').replace(/\\cap\b/g,'∩').replace(/\\cup\b/g,'∪').replace(/\\in\b/g,'∈').replace(/\\cdot\b/g,'·').replace(/\\Rightarrow\b/g,'⇒').replace(/\\infty\b/g,'∞').replace(/\\\{/g,'{').replace(/\\\}/g,'}').replace(/\\sqrt\{([^}]+)\}/g,'√($1)').replace(/\\(ln|log|sin|cos|tan|cot|lim)\b/g,'$1').replace(/\*\*/g,'').trim();
+    const formatla=t=>t.replace(/\$\$(.*?)\$\$/gs,(_,m)=>m).replace(/\$(.*?)\$/g,(_,m)=>m).replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,(_,p,q)=>kesirYap(p,q)).replace(/\\le\b/g,'≤').replace(/\\ge\b/g,'≥').replace(/\\neq\b/g,'≠').replace(/\\cap\b/g,'∩').replace(/\\cup\b/g,'∪').replace(/\\in\b/g,'∈').replace(/\\to\b|\\rightarrow\b/g,'→').replace(/\\cdot\b/g,'·').replace(/\\Rightarrow\b/g,'⇒').replace(/\\infty\b/g,'∞').replace(/\\\{/g,'{').replace(/\\\}/g,'}').replace(/\\sqrt\{([^}]+)\}/g,'√($1)').replace(/\\(ln|log|sin|cos|tan|cot|lim)\b/g,'$1').replace(/\*\*/g,'').trim();
     const soruAyir=t=>{
       let x=t.replace(/^[\s\S]*?(?:aşağıdadır:|hazırladım:|Benzer Soru:)\s*(?:---)?\s*(?:Soru:)?\s*/i,'');
       if(x.length===t.length) x=t.replace(/^[\s\S]*?\bSoru:\s*/i,'');
@@ -853,17 +852,18 @@
       return formatla(x);
     };
     const cozumAyir=t=>{
-      const m=t.match(/(?:\*?\*?Doğru\s*Cevap|\*?\*?Çözüm|2\.\s*Shorts)[\s\S]*/i);
-      return m ? formatla(m[0]) : '';
+      const parcalar=t.split(/\n\s*(?:\*?\*?Doğru\s*Cevap|\*?\*?Çözüm|2\.\s*Shorts)/i);
+      const sonKisim=parcalar.length>1 ? parcalar.slice(1).join('\n') : '';
+      return formatla(sonKisim.replace(/^[\s\S]*?(?:Çözüm ve Doğru Cevap:|Çözüm:)\s*/i,''));
     };
     const sH=soruHavuzu.map((it,i)=>{
       const ham=it.tamMetin||it.soru;
-      const altiCozum = secim==='2' ? `<div class="sb-cozum-kutu">${cozumAyir(ham)}</div>` : '';
+      const altiCozum = secim==='2' ? `<div class="sb-cozum-kutu"><b>Çözüm:</b><br>${cozumAyir(ham)}</div>` : '';
       return `<div class="soru-kutu"><strong>${i+1}.</strong> ${soruAyir(ham)}${altiCozum}</div>`;
     }).join('');
     const cH=soruHavuzu.map((it,i)=>{
       const ham=it.tamMetin||it.soru;
-      return `<div class="cozum-kutu"><strong>Soru ${i+1}:</strong><br>${soruAyir(ham)}<div class="sb-cozum-kutu">${cozumAyir(ham)}</div></div>`;
+      return `<div class="cozum-kutu"><strong>Soru ${i+1}:</strong><br>${soruAyir(ham)}<div class="sb-cozum-kutu"><b>Çözüm:</b><br>${cozumAyir(ham)}</div></div>`;
     }).join('');
     const ak=soruHavuzu.map((it,i)=>{const d=it.tamMetin.match(/(?:Doğru\s*)?Cevap\s*[:\s\)*]*([A-E])[\)\s\*]/i);return `<span class="ak-item"><b>${i+1}-</b>${d?d[1].toUpperCase():'?'}</span>`}).join('');
     const kapak=secim==='2'
