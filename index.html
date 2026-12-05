@@ -792,14 +792,34 @@
     document.getElementById('dijitalSonuc').innerHTML=`📊 ${d} Doğru | ${y} Yanlış | ${b} Boş | Net: ${(d-y/4).toFixed(2)}`;
   }
 
+
   function pdfKitapcikYazdir(){
     if(!soruHavuzu.length){alert('Havuz boş.');return}
+    const baslik = prompt('Kitapçık Başlığı / Marka Adın:', 'ÖABT İLKÖĞRETİM MATEMATİK DENEMESİ') || 'ÖABT DENEME SINAVI';
+    const altNot = prompt('Sayfa Altı Telif / Kanal Adın:', 'Tüm Hakları Saklıdır - İzinsiz Çoğaltılamaz') || '';
     const w=window.open('','_blank'),b='https://'+['cdn','jsdelivr','net'].join('.')+'/npm/katex@0.16.11/dist/';
-    const sH=soruHavuzu.map((it,i)=>`<div style="margin-bottom:20px;break-inside:avoid"><strong>${i+1}.</strong> ${it.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
-    const cH=soruHavuzu.map((it,i)=>`<div style="margin-bottom:16px;border-bottom:1px solid #ddd;padding-bottom:8px"><strong>Soru ${i+1}:</strong><br>${it.tamMetin.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
-    w.document.write(`<html><head><title>ÖABT Deneme</title><link rel="stylesheet" href="${b}katex.min.css"><script src="${b}katex.min.js"><\/script><script src="${b}contrib/auto-render.min.js"><\/script><style>body{font-family:Arial;padding:24px;line-height:1.6;white-space:pre-wrap}h2{text-align:center;border-bottom:2px solid #000;padding-bottom:8px}.p{page-break-before:always}</style></head><body><h2>ÖABT İLKÖĞRETİM MATEMATİK DENEMESİ (${soruHavuzu.length} SORU)</h2>${sH}<div class="p"><h2>CEVAP ANAHTARI VE ÇÖZÜMLER</h2>${cH}</div><script>window.onload=()=>{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});setTimeout(()=>window.print(),600)};<\/script></body></html>`);
+    const sH=soruHavuzu.map((it,i)=>`<div class="soru-kutu"><strong>${i+1}.</strong> ${it.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
+    const cH=soruHavuzu.map((it,i)=>`<div class="cozum-kutu"><strong>Soru ${i+1}:</strong><br>${it.tamMetin.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
+    w.document.write(`<html><head><title>${baslik}</title><link rel="stylesheet" href="${b}katex.min.css"><script src="${b}katex.min.js"><\/script><script src="${b}contrib/auto-render.min.js"><\/script><style>
+      @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+      body { font-family: 'Times New Roman', serif; color: #111; line-height: 1.5; font-size: 11.5pt; }
+      .kapak-bar { border: 2px solid #000; padding: 12px; text-align: center; margin-bottom: 16px; background: #f8fafc; }
+      .kapak-bar h2 { margin: 0 0 4px 0; font-size: 15pt; letter-spacing: 0.5px; }
+      .kapak-bar p { margin: 0; font-size: 10pt; color: #333; }
+      .sutunlar { column-count: 2; column-gap: 22px; column-rule: 1px solid #cbd5e1; }
+      .soru-kutu { break-inside: avoid; margin-bottom: 18px; white-space: pre-wrap; }
+      .cozum-kutu { break-inside: avoid; margin-bottom: 14px; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; white-space: pre-wrap; font-size: 10.5pt; }
+      .yeni-sayfa { page-break-before: always; }
+      .alt-bilgi { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 8.5pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+    </style></head><body>
+      <div class="kapak-bar"><h2>${baslik}</h2><p>Soru Sayısı: ${soruHavuzu.length} | Önerilen Süre: ${Math.ceil(soruHavuzu.length * 1.8)} Dakika</p></div>
+      <div class="sutunlar">${sH}</div>
+      <div class="yeni-sayfa"><div class="kapak-bar"><h2>CEVAP ANAHTARI VE DETAYLI ÇÖZÜMLER</h2></div><div class="sutunlar">${cH}</div></div>
+      <div class="alt-bilgi">${altNot}</div>
+      <script>window.onload=()=>{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});setTimeout(()=>window.print(),700)};<\/script>
+    </body></html>`);
     w.document.close();
   }
 
-function havuzTemizle(){if(confirm('Silinsin mi?')){soruHavuzu=[];dijitalCevaplar={};localStorage.removeItem('oabt_soru_havuzu');havuzSayiGuncelle();dijitalModCiz()}}
+  function havuzTemizle(){if(confirm('Silinsin mi?')){soruHavuzu=[];dijitalCevaplar={};localStorage.removeItem('oabt_soru_havuzu');havuzSayiGuncelle();dijitalModCiz()}}
 </script>
