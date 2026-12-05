@@ -787,64 +787,62 @@
 
 
 
-    function pdfKitapcikYazdir(){
+      function pdfKitapcikYazdir(){
     if(!soruHavuzu.length){alert('Havuz boş. Önce soru ekleyin.');return}
-    const secim = prompt('Kapak Türü Seçin:\n1 = Deneme Sınavı Kapağı (Süre, Kitapçık ve Kurallı)\n2 = Soru Bankası Kapağı (Yayınevi Kitap Görünümlü)', '2') || '2';
-    const baslik = prompt('Kitapçık / Kitap Ana Başlığı:', secim === '2' ? 'ÖABT İLKÖĞRETİM MATEMATİK SORU BANKASI' : 'ÖABT İLKÖĞRETİM MATEMATİK DENEME SINAVI') || 'MATEMATİK KİTAPÇIĞI';
-    const seriAdi = prompt('Seri / Marka Adın:', 'SİNA SERİSİ') || 'ÖZGÜN YAYINLAR';
-    const altNot = prompt('Sayfa Altı Telif / Kanal Adın:', 'Tüm Hakları Saklıdır • İzinsiz Çoğaltılamaz') || '';
+    const alan=document.getElementById('havuzIcerik');
+    alan.innerHTML=`<div style="background:#0f172a;padding:14px;border-radius:10px;border:1px solid #38bdf8;">
+      <strong style="color:#38bdf8;display:block;margin-bottom:8px;">🖨️ PDF Kitapçık Ayarları</strong>
+      <label style="font-size:12px;color:#94a3b8;">Kapak Türü Seçin:</label>
+      <select id="pdfTurSec" onchange="document.getElementById('pdfBaslikInp').value=this.value==='1'?'ÖABT İLKÖĞRETİM MATEMATİK DENEME SINAVI':'ÖABT İLKÖĞRETİM MATEMATİK SORU BANKASI'" style="width:100%;padding:8px;margin:4px 0 10px 0;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">
+        <option value="1">1 - Deneme Sınavı Kapağı (Süre ve Aday Bilgili)</option>
+        <option value="2">2 - Soru Bankası Kapağı (Kitap / Fasikül Görünümlü)</option>
+      </select>
+      <label style="font-size:12px;color:#94a3b8;">Kitap / Sınav Başlığı:</label>
+      <input id="pdfBaslikInp" type="text" value="ÖABT İLKÖĞRETİM MATEMATİK DENEME SINAVI" style="width:100%;padding:8px;margin:4px 0 10px 0;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">
+      <label style="font-size:12px;color:#94a3b8;">Seri / Marka Adı:</label>
+      <input id="pdfSeriInp" type="text" value="SİNA SERİSİ" style="width:100%;padding:8px;margin:4px 0 10px 0;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">
+      <label style="font-size:12px;color:#94a3b8;">Sayfa Altı Telif Notu:</label>
+      <input id="pdfAltInp" type="text" value="Tüm Hakları Saklıdır • İzinsiz Çoğaltılamaz" style="width:100%;padding:8px;margin:4px 0 12px 0;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">
+      <button onclick="pdfOlusturBaslat()" style="width:100%;padding:11px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">📄 PDF Kitapçığını Aç / Kaydet</button>
+    </div>`;
+  }
+
+  function pdfOlusturBaslat(){
+    const secim=document.getElementById('pdfTurSec').value;
+    const baslik=document.getElementById('pdfBaslikInp').value||'MATEMATİK KİTAPÇIĞI';
+    const seriAdi=document.getElementById('pdfSeriInp').value||'SİNA SERİSİ';
+    const altNot=document.getElementById('pdfAltInp').value||'';
     const w=window.open('','_blank'),b='https://'+['cdn','jsdelivr','net'].join('.')+'/npm/katex@0.16.11/dist/';
-    const sH=soruHavuzu.map((it,i)=>`<div class="soru-kutu"><strong>${i+1}.</strong> ${it.soru.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
+    const sH=soruHavuzu.map((it,i)=>{
+      let metin=it.soru.replace(/\*\*/g,'').trim();
+      const idx=metin.search(/(?:Soru:|aşağıdadır:|hazırladım:)\s*\n/i);
+      if(idx!==-1 && idx<220) metin=metin.slice(idx).replace(/^(?:Soru:|aşağıdadır:|hazırladım:)\s*/i,'').trim();
+      return `<div class="soru-kutu"><strong>${i+1}.</strong> ${metin}</div>`;
+    }).join('');
     const cH=soruHavuzu.map((it,i)=>`<div class="cozum-kutu"><strong>Soru ${i+1}:</strong><br>${it.tamMetin.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`).join('');
     const anahtarTablo=soruHavuzu.map((it,i)=>`<span class="ak-item"><b>${i+1}-</b>${it.cevap||'?'}</span>`).join('');
-    const kapakHtml = secim === '2'
+    const kapakHtml=secim==='2'
       ? `<div class="sb-kapak"><div class="sb-ust"><span class="sb-seri">${seriAdi}</span><span class="sb-rozet">VİDEO & DETAYLI ÇÖZÜMLÜ</span></div><div class="sb-merkez"><div class="sb-sembol">∑ &nbsp; ∫ &nbsp; π &nbsp; √ &nbsp; ∞</div><h1>${baslik}</h1><div class="sb-serit">ÖSYM Sınav Formatına %100 Uyumlu Özgün Sorular</div><div class="sb-kutu-grup"><div><b>${soruHavuzu.length}</b><span>Özgün Soru</span></div><div><b>TAMAMI</b><span>Detaylı Çözümlü</span></div><div><b>YENİ NESİL</b><span>Analitik Kurgu</span></div></div></div><div class="sb-alt"><strong>${seriAdi} YAYINLARI</strong><span>${altNot}</span></div></div>`
-      : `<div class="dn-kapak"><div class="dn-ust"><span>${seriAdi}</span><h1>${baslik}</h1></div><div class="dn-merkez"><div class="dn-kitapcik">A KİTAPÇIĞI</div><table class="dn-tablo"><tr><td class="etk">Soru Sayısı</td><td>${soruHavuzu.length} Özgün Soru</td></tr><tr><td class="etk">Sınav Süresi</td><td>${Math.ceil(soruHavuzu.length * 1.8)} Dakika (ÖABT Standardı)</td></tr><tr><td class="etk">Aday Adı Soyadı</td><td>..................................................................</td></tr></table></div><div class="dn-kural"><strong>ADAYLARIN DİKKATİNE</strong>1. Bu kitapçıkta tamamı çözümlü toplam ${soruHavuzu.length} adet özgün matematik sorusu yer almaktadır.<br>2. Hızlı cevap anahtarı ve adım adım detaylı çözümler kitapçığın en arka bölümündedir.<br>3. ${altNot}</div></div>`;
-    w.document.write(`<html><head><title>${baslik}</title><link rel="stylesheet" href="${b}katex.min.css"><script src="${b}katex.min.js"><\/script><script src="${b}contrib/auto-render.min.js"><\/script><style>
-      @page { size: A4; margin: 15mm 14mm 17mm 14mm; }
-      body { font-family: 'Times New Roman', serif; color: #111; line-height: 1.5; font-size: 11.5pt; margin: 0; }
-      .sb-kapak { height: 258mm; border: 4px solid #0f172a; background: radial-gradient(circle at top right, #dbeafe 0%, #ffffff 45%, #f8fafc 85%, #1e3a8a 100%); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-after: always; }
-      .sb-ust { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; }
-      .sb-seri { background: #1e3a8a; color: #fff; padding: 6px 18px; font-weight: bold; font-size: 12pt; letter-spacing: 2px; border-radius: 4px; }
-      .sb-rozet { border: 1.5px solid #1e3a8a; color: #1e3a8a; padding: 5px 14px; border-radius: 20px; font-weight: bold; font-size: 10pt; }
-      .sb-merkez { text-align: center; padding: 20px 0; }
-      .sb-sembol { font-size: 32pt; color: #2563eb; margin-bottom: 16px; opacity: 0.85; }
-      .sb-merkez h1 { font-size: 27pt; color: #0f172a; margin: 0 0 16px 0; line-height: 1.25; }
-      .sb-serit { background: #1e3a8a; color: #fff; display: inline-block; padding: 8px 22px; border-radius: 6px; font-size: 12pt; font-weight: bold; }
-      .sb-kutu-grup { display: flex; justify-content: space-around; width: 85%; margin: 28px auto 0 auto; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 14px 0; }
-      .sb-kutu-grup div b { display: block; font-size: 15pt; color: #1e3a8a; }
-      .sb-kutu-grup div span { font-size: 9.5pt; color: #475569; }
-      .sb-alt { text-align: center; color: #fff; padding-top: 10px; }
-      .sb-alt strong { display: block; font-size: 13pt; letter-spacing: 1.5px; }
-      .sb-alt span { font-size: 9pt; color: #dbeafe; }
-      .dn-kapak { height: 258mm; border: 3px solid #1e3a8a; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; page-break-after: always; }
-      .dn-ust, .bolum-bar { background: #1e3a8a; color: #fff; text-align: center; padding: 14px; border-radius: 4px; }
-      .dn-ust h1, .bolum-bar h2 { margin: 4px 0 0 0; font-size: 18pt; }
-      .dn-merkez { text-align: center; }
-      .dn-kitapcik { display: inline-block; border: 2.5px solid #1e3a8a; color: #1e3a8a; font-size: 25pt; font-weight: bold; padding: 10px 30px; margin-bottom: 18px; border-radius: 6px; }
-      .dn-tablo { width: 82%; margin: 0 auto; border-collapse: collapse; }
-      .dn-tablo td { border: 1px solid #94a3b8; padding: 10px; }
-      .dn-tablo td.etk { background: #eff6ff; font-weight: bold; color: #1e3a8a; width: 38%; }
-      .dn-kural { border: 1px solid #cbd5e1; background: #f8fafc; padding: 14px; font-size: 9.5pt; }
-      .dn-kural strong { display: block; text-align: center; color: #1e3a8a; margin-bottom: 6px; font-size: 10.5pt; }
-      .sutunlar { column-count: 2; column-gap: 22px; column-rule: 1px solid #cbd5e1; margin-top: 14px; }
-      .soru-kutu { break-inside: avoid; margin-bottom: 18px; white-space: pre-wrap; }
-      .cozum-kutu { break-inside: avoid; margin-bottom: 14px; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; white-space: pre-wrap; font-size: 10.5pt; }
-      .ak-kutu { border: 1.5px solid #1e3a8a; background: #eff6ff; padding: 10px; margin: 12px 0; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-      .ak-item { background: #fff; border: 1px solid #93c5fd; padding: 3px 8px; border-radius: 4px; font-size: 10pt; }
-      .yeni-sayfa { page-break-before: always; }
-      .alt-bilgi { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 8.5pt; color: #64748b; }
-    </style></head><body>
-      ${kapakHtml}
-      <div class="bolum-bar"><h2>${baslik}</h2></div>
-      <div class="sutunlar">${sH}</div>
-      <div class="yeni-sayfa"><div class="bolum-bar"><h2>CEVAP ANAHTARI VE DETAYLI ÇÖZÜMLER</h2></div><div class="ak-kutu">${anahtarTablo}</div><div class="sutunlar">${cH}</div></div>
-      <div class="alt-bilgi">${altNot}</div>
-      <script>window.onload=()=>{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});setTimeout(()=>window.print(),700)};<\/script>
-    </body></html>`);
+      : `<div class="dn-kapak"><div class="dn-ust"><span>${seriAdi}</span><h1>${baslik}</h1></div><div class="dn-merkez"><div class="dn-kitapcik">A KİTAPÇIĞI</div><table class="dn-tablo"><tr><td class="etk">Soru Sayısı</td><td>${soruHavuzu.length} Özgün Soru</td></tr><tr><td class="etk">Sınav Süresi</td><td>${Math.ceil(soruHavuzu.length*1.8)} Dakika (ÖABT Standardı)</td></tr><tr><td class="etk">Aday Adı Soyadı</td><td>..................................................................</td></tr></table></div><div class="dn-kural"><strong>ADAYLARIN DİKKATİNE</strong>1. Bu kitapçıkta tamamı çözümlü toplam ${soruHavuzu.length} adet özgün matematik sorusu yer almaktadır.<br>2. Hızlı cevap anahtarı ve adım adım detaylı çözümler kitapçığın en arka bölümündedir.<br>3. ${altNot}</div></div>`;
+    w.document.write(`<html><head><title>${baslik}</title><link rel="stylesheet" href="${b}katex.min.css"><style>
+      @page{size:A4;margin:15mm 14mm 17mm 14mm}body{font-family:'Times New Roman',serif;color:#111;line-height:1.5;font-size:11.5pt;margin:0}
+      .sb-kapak{height:258mm;border:4px solid #0f172a;background:radial-gradient(circle at top right,#dbeafe 0%,#fff 45%,#f8fafc 85%,#1e3a8a 100%);padding:28px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;page-break-after:always}
+      .sb-ust{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:12px}.sb-seri{background:#1e3a8a;color:#fff;padding:6px 18px;font-weight:bold;font-size:12pt;letter-spacing:2px;border-radius:4px}.sb-rozet{border:1.5px solid #1e3a8a;color:#1e3a8a;padding:5px 14px;border-radius:20px;font-weight:bold;font-size:10pt}
+      .sb-merkez{text-align:center;padding:20px 0}.sb-sembol{font-size:32pt;color:#2563eb;margin-bottom:16px;opacity:.85}.sb-merkez h1{font-size:27pt;color:#0f172a;margin:0 0 16px 0;line-height:1.25}.sb-serit{background:#1e3a8a;color:#fff;display:inline-block;padding:8px 22px;border-radius:6px;font-size:12pt;font-weight:bold}
+      .sb-kutu-grup{display:flex;justify-content:space-around;width:85%;margin:28px auto 0 auto;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:14px 0}.sb-kutu-grup div b{display:block;font-size:15pt;color:#1e3a8a}.sb-kutu-grup div span{font-size:9.5pt;color:#475569}
+      .sb-alt{text-align:center;color:#fff;padding-top:10px}.sb-alt strong{display:block;font-size:13pt;letter-spacing:1.5px}.sb-alt span{font-size:9pt;color:#dbeafe}
+      .dn-kapak{height:258mm;border:3px solid #1e3a8a;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;page-break-after:always}
+      .dn-ust,.bolum-bar{background:#1e3a8a;color:#fff;text-align:center;padding:14px;border-radius:4px}.dn-ust h1,.bolum-bar h2{margin:4px 0 0 0;font-size:18pt}
+      .dn-merkez{text-align:center}.dn-kitapcik{display:inline-block;border:2.5px solid #1e3a8a;color:#1e3a8a;font-size:25pt;font-weight:bold;padding:10px 30px;margin-bottom:18px;border-radius:6px}
+      .dn-tablo{width:82%;margin:0 auto;border-collapse:collapse}.dn-tablo td{border:1px solid #94a3b8;padding:10px}.dn-tablo td.etk{background:#eff6ff;font-weight:bold;color:#1e3a8a;width:38%}
+      .dn-kural{border:1px solid #cbd5e1;background:#f8fafc;padding:14px;font-size:9.5pt}.dn-kural strong{display:block;text-align:center;color:#1e3a8a;margin-bottom:6px;font-size:10.5pt}
+      .sutunlar{column-count:2;column-gap:22px;column-rule:1px solid #cbd5e1;margin-top:14px}.soru-kutu{break-inside:avoid;margin-bottom:18px;white-space:pre-wrap}.cozum-kutu{break-inside:avoid;margin-bottom:14px;border-bottom:1px dashed #94a3b8;padding-bottom:8px;white-space:pre-wrap;font-size:10.5pt}
+      .ak-kutu{border:1.5px solid #1e3a8a;background:#eff6ff;padding:10px;margin:12px 0;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ak-item{background:#fff;border:1px solid #93c5fd;padding:3px 8px;border-radius:4px;font-size:10pt}
+      .yeni-sayfa{page-break-before:always}.alt-bilgi{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:#64748b}
+    </style></head><body>${kapakHtml}<div class="bolum-bar"><h2>${baslik}</h2></div><div class="sutunlar">${sH}</div><div class="yeni-sayfa"><div class="bolum-bar"><h2>CEVAP ANAHTARI VE DETAYLI ÇÖZÜMLER</h2></div><div class="ak-kutu">${anahtarTablo}</div><div class="sutunlar">${cH}</div></div><div class="alt-bilgi">${altNot}</div>
+    <script src="${b}katex.min.js"><\/script><script src="${b}contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});setTimeout(()=>window.print(),500)"><\/script></body></html>`);
     w.document.close();
   }
 
   function havuzTemizle(){if(confirm('Silinsin mi?')){soruHavuzu=[];dijitalCevaplar={};localStorage.removeItem('oabt_soru_havuzu');havuzSayiGuncelle();dijitalModCiz()}}
 </script>
-
