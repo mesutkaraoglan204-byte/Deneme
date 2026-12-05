@@ -841,26 +841,31 @@
     k.append('Kapak Türü:',sel,'Kitap / Sınav Başlığı:',i1,'Seri / Marka Adı:',i2,'Alt Telif Notu:',i3,btn);
   }
 
-    function pdfOlusturBaslat(){
+      function pdfOlusturBaslat(){
     const secim=document.getElementById('pdfTurSec').value,baslik=document.getElementById('pdfBaslikInp').value||'MATEMATİK KİTAPÇIĞI',seriAdi=document.getElementById('pdfSeriInp').value||'SİNA SERİSİ',altNot=document.getElementById('pdfAltInp').value||'';
     const w=window.open('','_blank');
     const kesirYap=(p,q)=>`<span class="ksr"><span class="pay">${p}</span><span class="payda">${q}</span></span>`;
-    const temizle=(t,sadeceSoru=false)=>{
-      let x=t.replace(/^[\s\S]{0,180}?(?:Soru:|aşağıdadır:|hazırladım:)\s*/i,'');
-      if(sadeceSoru) x=x.split(/(?:\n\s*---|\n\s*Doğru\s*Cevap|\n\s*Çözüm|\n\s*2\.\s*Shorts)/i)[0];
-      return x.replace(/\$\$(.*?)\$\$/gs,(_,m)=>m).replace(/\$(.*?)\$/g,(_,m)=>m).replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,(_,p,q)=>kesirYap(p,q)).replace(/\\le\b/g,'≤').replace(/\\ge\b/g,'≥').replace(/\\neq\b/g,'≠').replace(/\\cap\b/g,'∩').replace(/\\cup\b/g,'∪').replace(/\\in\b/g,'∈').replace(/\\cdot\b/g,'·').replace(/\\Rightarrow\b/g,'⇒').replace(/\\\{/g,'{').replace(/\\\}/g,'}').replace(/\\sqrt\{([^}]+)\}/g,'√($1)').replace(/\\(ln|log|sin|cos|tan|cot|lim)\b/g,'$1').replace(/\*\*/g,'').trim();
+    const formatla=t=>t.replace(/\$\$(.*?)\$\$/gs,(_,m)=>m).replace(/\$(.*?)\$/g,(_,m)=>m).replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,(_,p,q)=>kesirYap(p,q)).replace(/\\le\b/g,'≤').replace(/\\ge\b/g,'≥').replace(/\\neq\b/g,'≠').replace(/\\cap\b/g,'∩').replace(/\\cup\b/g,'∪').replace(/\\in\b/g,'∈').replace(/\\cdot\b/g,'·').replace(/\\Rightarrow\b/g,'⇒').replace(/\\infty\b/g,'∞').replace(/\\\{/g,'{').replace(/\\\}/g,'}').replace(/\\sqrt\{([^}]+)\}/g,'√($1)').replace(/\\(ln|log|sin|cos|tan|cot|lim)\b/g,'$1').replace(/\*\*/g,'').trim();
+    const soruAyir=t=>{
+      let x=t.replace(/^[\s\S]*?(?:aşağıdadır:|hazırladım:|Benzer Soru:)\s*(?:---)?\s*(?:Soru:)?\s*/i,'');
+      if(x.length===t.length) x=t.replace(/^[\s\S]*?\bSoru:\s*/i,'');
+      x=x.split(/\n\s*(?:---|\*?\*?Doğru\s*Cevap|\*?\*?Çözüm|2\.\s*Shorts)/i)[0];
+      return formatla(x);
     };
     const cozumAyir=t=>{
-      const m=t.match(/(?:Doğru\s*Cevap|Çözüm|2\.\s*Shorts)[\s\S]*/i);
-      return m ? temizle(m[0],false) : '';
+      const m=t.match(/(?:\*?\*?Doğru\s*Cevap|\*?\*?Çözüm|2\.\s*Shorts)[\s\S]*/i);
+      return m ? formatla(m[0]) : '';
     };
     const sH=soruHavuzu.map((it,i)=>{
       const ham=it.tamMetin||it.soru;
       const altiCozum = secim==='2' ? `<div class="sb-cozum-kutu">${cozumAyir(ham)}</div>` : '';
-      return `<div class="soru-kutu"><strong>${i+1}.</strong> ${temizle(ham,true)}${altiCozum}</div>`;
+      return `<div class="soru-kutu"><strong>${i+1}.</strong> ${soruAyir(ham)}${altiCozum}</div>`;
     }).join('');
-    const cH=soruHavuzu.map((it,i)=>`<div class="cozum-kutu"><strong>Soru ${i+1}:</strong><br>${temizle(it.tamMetin,false)}</div>`).join('');
-    const ak=soruHavuzu.map((it,i)=>{const d=it.tamMetin.match(/(?:Doğru\s*)?Cevap\s*[:\s\)*]*([A-E])[\)\b]/i);return `<span class="ak-item"><b>${i+1}-</b>${d?d[1].toUpperCase():'?'}</span>`}).join('');
+    const cH=soruHavuzu.map((it,i)=>{
+      const ham=it.tamMetin||it.soru;
+      return `<div class="cozum-kutu"><strong>Soru ${i+1}:</strong><br>${soruAyir(ham)}<div class="sb-cozum-kutu">${cozumAyir(ham)}</div></div>`;
+    }).join('');
+    const ak=soruHavuzu.map((it,i)=>{const d=it.tamMetin.match(/(?:Doğru\s*)?Cevap\s*[:\s\)*]*([A-E])[\)\s\*]/i);return `<span class="ak-item"><b>${i+1}-</b>${d?d[1].toUpperCase():'?'}</span>`}).join('');
     const kapak=secim==='2'
       ? `<div class="sb-kapak"><div class="sb-ust"><span class="sb-seri">${seriAdi}</span><span class="sb-rozet">DETAYLI ÇÖZÜMLÜ</span></div><div class="sb-merkez"><div class="sb-sembol">∑ ∫ π √ ∞</div><h1>${baslik}</h1><div class="sb-serit">ÖSYM Formatına %100 Uyumlu • ${soruHavuzu.length} Özgün Soru</div></div><div class="sb-alt"><strong>${seriAdi} YAYINLARI</strong><br><small>${altNot}</small></div></div>`
       : `<div class="dn-kapak"><div class="dn-ust"><span>${seriAdi}</span><h1>${baslik}</h1></div><div class="dn-merkez"><div class="dn-kitapcik">A KİTAPÇIĞI</div><table class="dn-tablo"><tr><td class="etk">Soru Sayısı</td><td>${soruHavuzu.length} Özgün Soru</td></tr><tr><td class="etk">Önerilen Süre</td><td>${Math.ceil(soruHavuzu.length*1.8)} Dakika</td></tr><tr><td class="etk">Aday Adı Soyadı</td><td>..................................................</td></tr></table></div><div class="dn-kural"><strong>ADAYLARIN DİKKATİNE</strong>1. Tamamı çözümlü ${soruHavuzu.length} özgün soru yer almaktadır.<br>2. Cevap anahtarı ve çözümler arka bölümdedir.<br>3. ${altNot}</div></div>`;
