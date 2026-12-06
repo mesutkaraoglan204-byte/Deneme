@@ -846,7 +846,6 @@ function pdfOlusturBaslat(){
     const w=window.open('','_blank');
     const kesirYap=(p,q)=>`<span class="ksr"><span class="pay">${p}</span><span class="payda">${q}</span></span>`;
     
-    // EVRENSEL FORMATLAYICI: \boxed ve tüm diğer LaTeX kalıntılarını yakalar
     const formatla=t=>t
       .replace(/\$\$(.*?)\$\$/gs,(_,m)=>m)
       .replace(/\$(.*?)\$/g,(_,m)=>m)
@@ -867,23 +866,28 @@ function pdfOlusturBaslat(){
       .replace(/\\\}/g,'}')
       .replace(/\\sqrt\{([^}]+)\}/g,'√($1)')
       .replace(/\\(ln|log|sin|cos|tan|cot|lim)\b/g,'$1')
-      .replace(/\*\*/g,'')
+      .replace(/_\{([^}]+)\}/g,'<sub>$1</sub>')
+      .replace(/_([a-zA-Z0-9])/g,'<sub>$1</sub>')
+      .replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>')
+      .replace(/\^([a-zA-Z0-9])/g,'<sup>$1</sup>')
+      .replace(/\*/g,'')
       .trim();
 
-    // TEKRARLI BAŞLIKLARI TEMİZLEYEN SORU AYIRICI
     const soruAyir=t=>{
-      let x=t.replace(/^[\s\S]*?(?:aşağıdadır:|hazırladım:|Benzer Soru:)\s*(?:---)?\s*(?:Soru\s*\d*\s*:)?\s*/i,'');
-      if(x.length===t.length) x=t.replace(/^[\s\S]*?\bSoru\s*\d*\s*:\s*/i,'');
-      x=x.replace(/^\s*Soru\s*\d*\s*:\s*/i,'');
+      let x=t.replace(/^[\s\S]*?(?:Benzer Soru:|aşağıdadır:|hazırladım:)\s*(?:---)?\s*/i,'');
+      x=x.replace(/^\s*(?:\*?\*?Soru(?:\s*\d+)?\s*[:\-]\s*)+/i,'');
+      x=x.replace(/^\s*\*\s*/,'');
       x=x.split(/\n\s*(?:---|\*?\*?Doğru\s*Cevap|\*?\*?Çözüm|2\.\s*Shorts)/i)[0];
       return formatla(x);
     };
 
-    // ÇÖZÜM VE DOĞRU CEVAP TEKRARLARINI TEMİZLEYEN AYIRICI
     const cozumAyir=t=>{
       const parcalar=t.split(/\n\s*(?:\*?\*?Doğru\s*Cevap|\*?\*?Çözüm|2\.\s*Shorts)/i);
       const sonKisim=parcalar.length>1 ? parcalar.slice(1).join('\n') : '';
-      return formatla(sonKisim.replace(/^[\s\S]*?(?:Çözüm\s*ve\s*Doğru\s*Cevap:|Doğru\s*Cevap\s*ve\s*Çözüm:|ve\s*Doğru\s*Cevap:|Çözüm:)\s*/i,''));
+      let temiz=sonKisim
+        .replace(/^[\s\:\-\*]*(?:ve\s*)?(?:Doğru\s*)?Cevap\s*[:\-\*]*\s*[A-E]?[\)\.\s]*/i,'')
+        .replace(/^[\s\:\-\*]*Çözüm\s*[:\-\*]*\s*/i,'');
+      return formatla(temiz);
     };
 
     const sH=soruHavuzu.map((it,i)=>{
@@ -905,10 +909,9 @@ function pdfOlusturBaslat(){
 
     const arkaSayfa = secim==='2' ? '' : `<div class="yeni-sayfa"><div class="bolum-bar"><h2>CEVAP ANAHTARI VE DETAYLI ÇÖZÜMLER</h2></div><div class="ak-kutu">${ak}</div><div class="sutunlar">${cH}</div></div>`;
 
-    w.document.write(`<html><head><title>${baslik}</title><style>@page{size:A4;margin:14mm 14mm 16mm 14mm}body{font-family:'Times New Roman',serif;color:#111;line-height:1.65;font-size:11.5pt;margin:0}.kutu-sembol{display:inline-block;border:1.3px solid #111;padding:0 5px;margin:0 2px;line-height:1.25;font-weight:bold}.ksr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:0.92em;line-height:1.15}.pay{border-bottom:1.2px solid #111;padding:0 3px 1px 3px}.payda{padding:1px 3px 0 3px}.sb-kapak{height:245mm;border:4px solid #0f172a;background:radial-gradient(circle at top right,#dbeafe 0%,#fff 45%,#f8fafc 85%,#1e3a8a 100%);padding:28px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;page-break-after:always}.sb-ust{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:12px}.sb-seri{background:#1e3a8a;color:#fff;padding:6px 18px;font-weight:bold;border-radius:4px}.sb-rozet{border:1.5px solid #1e3a8a;color:#1e3a8a;padding:5px 14px;border-radius:20px;font-weight:bold;font-size:10pt}.sb-merkez{text-align:center}.sb-sembol{font-size:32pt;color:#2563eb;margin-bottom:16px}.sb-merkez h1{font-size:26pt;color:#0f172a;margin:0 0 16px 0}.sb-serit{background:#1e3a8a;color:#fff;display:inline-block;padding:8px 22px;border-radius:6px;font-weight:bold}.sb-alt{text-align:center;color:#fff}.dn-kapak{height:245mm;border:3px solid #1e3a8a;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;page-break-after:always}.dn-ust,.bolum-bar{background:#1e3a8a;color:#fff;text-align:center;padding:14px;border-radius:4px;break-after:avoid}.dn-ust h1,.bolum-bar h2{margin:4px 0 0 0;font-size:18pt}.dn-merkez{text-align:center}.dn-kitapcik{display:inline-block;border:2.5px solid #1e3a8a;color:#1e3a8a;font-size:24pt;font-weight:bold;padding:10px 30px;margin-bottom:18px;border-radius:6px}.dn-tablo{width:82%;margin:0 auto;border-collapse:collapse}.dn-tablo td{border:1px solid #94a3b8;padding:10px}.dn-tablo td.etk{background:#eff6ff;font-weight:bold;color:#1e3a8a;width:38%}.dn-kural{border:1px solid #cbd5e1;background:#f8fafc;padding:14px;font-size:9.5pt}.sutunlar{column-count:2;column-gap:22px;column-rule:1px solid #cbd5e1;margin-top:14px}.soru-kutu{break-inside:avoid;margin-bottom:18px;white-space:pre-wrap}.sb-cozum-kutu{margin-top:8px;padding:8px 10px;background:#f1f5f9;border-left:3px solid #1e3a8a;border-radius:4px;font-size:10pt;color:#1e293b}.cozum-kutu{break-inside:avoid;margin-bottom:14px;border-bottom:1px dashed #94a3b8;padding-bottom:8px;white-space:pre-wrap;font-size:10.5pt}.ak-kutu{border:1.5px solid #1e3a8a;background:#eff6ff;padding:10px;margin:12px 0;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;break-inside:avoid;break-after:avoid}.ak-item{background:#fff;border:1px solid #93c5fd;padding:3px 8px;border-radius:4px;font-size:10pt}.yeni-sayfa{page-break-before:always}.alt-bilgi{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:#64748b}</style></head><body>${kapak}<div class="bolum-bar"><h2>${baslik}</h2></div><div class="sutunlar">${sH}</div>${arkaSayfa}<div class="alt-bilgi">${altNot}</div></body></html>`);
+    w.document.write(`<html><head><title>${baslik}</title><style>@page{size:A4;margin:14mm 14mm 16mm 14mm}body{font-family:'Times New Roman',serif;color:#111;line-height:1.65;font-size:11.5pt;margin:0}.kutu-sembol{display:inline-block;border:1.3px solid #111;padding:0 5px;margin:0 2px;line-height:1.25;font-weight:bold}.ksr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:0.92em;line-height:1.15}.pay{border-bottom:1.2px solid #111;padding:0 3px 1px 3px}.payda{padding:1px 3px 0 3px}.sb-kapak{height:245mm;border:4px solid #0f172a;background:radial-gradient(circle at top right,#dbeafe 0%,#fff 45%,#f8fafc 85%,#1e3a8a 100%);padding:28px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;page-break-after:always}.sb-ust{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:12px}.sb-seri{background:#1e3a8a;color:#fff;padding:6px 18px;font-weight:bold;border-radius:4px}.sb-rozet{border:1.5px solid #1e3a8a;color:#1e3a8a;padding:5px 14px;border-radius:20px;font-weight:bold;font-size:10pt}.sb-merkez{text-align:center}.sb-sembol{font-size:32pt;color:#2563eb;margin-bottom:16px}.sb-merkez h1{font-size:26pt;color:#0f172a;margin:0 0 16px 0}.sb-serit{background:#1e3a8a;color:#fff;display:inline-block;padding:8px 22px;border-radius:6px;font-weight:bold}.sb-alt{text-align:center;color:#fff}.dn-kapak{height:245mm;border:3px solid #1e3a8a;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;page-break-after:always}.dn-ust,.bolum-bar{background:#1e3a8a;color:#fff;text-align:center;padding:14px;border-radius:4px;break-after:avoid}.dn-ust h1,.bolum-bar h2{margin:4px 0 0 0;font-size:18pt}.dn-merkez{text-align:center}.dn-kitapcik{display:inline-block;border:2.5px solid #1e3a8a;color:#1e3a8a;font-size:24pt;font-weight:bold;padding:10px 30px;margin-bottom:18px;border-radius:6px}.dn-tablo{width:82%;margin:0 auto;border-collapse:collapse}.dn-tablo td{border:1px solid #94a3b8;padding:10px}.dn-tablo td.etk{background:#eff6ff;font-weight:bold;color:#1e3a8a;width:38%}.dn-kural{border:1px solid #cbd5e1;background:#f8fafc;padding:14px;font-size:9.5pt}.sutunlar{column-count:2;column-gap:22px;column-rule:1px solid #cbd5e1;margin-top:14px}.soru-kutu{break-inside:avoid;margin-bottom:18px;white-space:pre-wrap}.sb-cozum-kutu{margin-top:8px;padding:8px 10px;background:#f1f5f9;border-left:3px solid #1e3a8a;border-radius:4px;font-size:10pt;color:#1e293b}.cozum-kutu{break-inside:avoid-column;page-break-inside:avoid;display:inline-block;width:100%;margin-bottom:14px;border-bottom:1px dashed #94a3b8;padding-bottom:8px;white-space:pre-wrap;font-size:10.5pt}.ak-kutu{border:1.5px solid #1e3a8a;background:#eff6ff;padding:10px;margin:12px 0;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;break-inside:avoid;break-after:avoid}.ak-item{background:#fff;border:1px solid #93c5fd;padding:3px 8px;border-radius:4px;font-size:10pt}.yeni-sayfa{page-break-before:always}.alt-bilgi{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:#64748b}</style></head><body>${kapak}<div class="bolum-bar"><h2>${baslik}</h2></div><div class="sutunlar">${sH}</div>${arkaSayfa}<div class="alt-bilgi">${altNot}</div></body></html>`);
     w.document.close();setTimeout(()=>w.print(),300);
 }
-
 
   function havuzTemizle(){if(confirm('Silinsin mi?')){soruHavuzu=[];dijitalCevaplar={};localStorage.removeItem('oabt_soru_havuzu');havuzSayiGuncelle();dijitalModCiz()}}
 </script>
